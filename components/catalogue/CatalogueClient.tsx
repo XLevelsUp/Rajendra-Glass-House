@@ -1,13 +1,17 @@
 "use client";
 import { useState, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CATEGORIES, PRODUCTS } from "@/lib/products-data";
+import { CATEGORIES, type Product } from "@/lib/products-data";
 import { CategoryTabs } from "./CategoryTabs";
 import { SubCategoryChips } from "./SubCategoryChips";
 import { ProductCard } from "./ProductCard";
 import { SearchX } from "lucide-react";
 
-export function CatalogueClient() {
+interface CatalogueClientProps {
+  products: Product[];
+}
+
+export function CatalogueClient({ products }: CatalogueClientProps) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [activeSubCategory, setActiveSubCategory] = useState<string | null>(null);
 
@@ -20,11 +24,12 @@ export function CatalogueClient() {
   const subCategories = currentCategory?.subCategories ?? [];
 
   const filtered = useMemo(() => {
-    if (activeCategory === "all") return PRODUCTS;
-    const byCat = PRODUCTS.filter((p) => p.categoryId === activeCategory);
+    if (activeCategory === "all") return products;
+    const byCat = products.filter((p) => p.categoryId === activeCategory);
     if (!activeSubCategory) return byCat;
     return byCat.filter((p) => p.subCategoryId === activeSubCategory);
-  }, [activeCategory, activeSubCategory]);
+  }, [activeCategory, activeSubCategory, products]);
+
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10">

@@ -4,6 +4,10 @@ import { ServiceCatalogueClient } from "@/components/services-catalogue/ServiceC
 import { FinishingServicesGrid } from "@/components/services-catalogue/FinishingServicesGrid";
 import { FAQ } from "@/components/sections/FAQ";
 import { ArrowRight } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { toLegacyService, type DbService } from "@/lib/supabase/types";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Glass Installation Services in Coimbatore | Toughened Glass, Shower Enclosures & Glass Railing",
@@ -22,7 +26,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const supabase = await createClient();
+  const { data: dbServices } = await supabase
+    .from("services")
+    .select("*")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  const services = (dbServices || []).map((s) => toLegacyService(s as DbService));
+
   return (
     <div className="min-h-screen bg-[#F4F5F7]">
       {/* ── Hero — lean & image-forward ── */}
@@ -94,7 +108,7 @@ export default function ServicesPage() {
       </section>
 
       {/* ── Services Catalogue Grid ── */}
-      <ServiceCatalogueClient />
+      <ServiceCatalogueClient services={services} />
 
       {/* ── Glass Craft & Finishing Services ── */}
       <FinishingServicesGrid />

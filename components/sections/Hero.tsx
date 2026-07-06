@@ -143,7 +143,7 @@ export function Hero() {
             <p className="text-white/35 text-[10px] font-bold tracking-[0.2em] uppercase mb-4">
               Explore by Category
             </p>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Link
                 href="/services?category=residential"
                 className="flex items-center gap-2 px-6 py-2.5 text-[11px] font-bold tracking-[0.14em] uppercase transition-all duration-300 border backdrop-blur-sm bg-white/5 border-white/15 text-white/55 hover:bg-gold/15 hover:border-gold/60 hover:text-gold"
@@ -171,16 +171,16 @@ export function Hero() {
         transition={{ duration: 0.9, delay: 0.7 }}
         className="relative z-20 border-t border-white/10 backdrop-blur-sm bg-ink-950/30"
       >
-        <div className="max-w-4xl mx-auto px-6 py-5 flex items-center justify-center gap-10 md:gap-20">
+        <div className="max-w-4xl mx-auto px-6 py-6 grid grid-cols-2 md:flex md:items-center md:justify-center gap-6 md:gap-20">
           {[
             { value: "Est. 1977", label: "Serving Since" },
             { value: "45+",      label: "Years of Craft" },
             { value: "10k+",     label: "Projects Done" },
             { value: "100%",     label: "Quality Assured" },
           ].map((s) => (
-            <div key={s.label} className="flex flex-col items-center">
-              <span className="font-serif font-bold text-gold text-xl leading-none">{s.value}</span>
-              <span className="text-white/40 text-[10px] uppercase tracking-widest mt-1 font-semibold whitespace-nowrap">{s.label}</span>
+            <div key={s.label} className="flex flex-col items-center text-center">
+              <span className="font-serif font-bold text-gold text-lg md:text-xl leading-none">{s.value}</span>
+              <span className="text-white/40 text-[9px] md:text-[10px] uppercase tracking-widest mt-1.5 font-semibold whitespace-normal md:whitespace-nowrap max-w-[120px] md:max-w-none">{s.label}</span>
             </div>
           ))}
         </div>

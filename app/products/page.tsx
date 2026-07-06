@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { CatalogueClient } from "@/components/catalogue/CatalogueClient";
 import { FAQ } from "@/components/sections/FAQ";
+import { createClient } from "@/lib/supabase/server";
+import { toLegacyProduct, type DbProduct } from "@/lib/supabase/types";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Glass Products Catalogue | Toughened Glass, Mirrors, Float Glass & More in Coimbatore",
@@ -24,7 +28,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products" },
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const supabase = await createClient();
+  const { data: dbProducts } = await supabase
+    .from("products")
+    .select("*")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  const products = (dbProducts || []).map((p) => toLegacyProduct(p as DbProduct));
+
   return (
     <div className="min-h-screen bg-[#F4F5F7]">
 
@@ -96,7 +110,7 @@ export default function ProductsPage() {
       </section>
 
       {/* ── Catalogue ─────────────────────────────────────────────── */}
-      <CatalogueClient />
+      <CatalogueClient products={products} />
 
       {/* ── FAQ ───────────────────────────────────────────────────── */}
       <FAQ />

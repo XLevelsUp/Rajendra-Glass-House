@@ -44,7 +44,7 @@ export function Header() {
           <Link href="/" className="flex-shrink-0" title="glass house Coimbatore">
             <Typography component="span" className="sr-only">Rajendra glass house Coimbatore</Typography>
             <Image
-              src={isHeaderSolid ? "/Rajendra logo off-white.svg" : "/Rajendra logo dark slate grey.svg"}
+              src="/Rajendra logo off-white.svg"
               alt="Rajendra glass house Coimbatore"
               width={512}
               height={512}
@@ -129,28 +129,28 @@ export function Header() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="lg:hidden overflow-hidden"
+            className="lg:hidden overflow-hidden bg-ink-950 border-t border-ink-800"
           >
-            <Box className="border-t border-ink-100 mt-3 mx-6 pt-4 pb-5 space-y-1">
+            <Box className="mt-2 mx-6 pt-4 pb-6 space-y-1">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "flex items-center py-2.5 px-3 rounded-xl text-sm font-semibold tracking-widest uppercase transition-all duration-200",
+                    "flex items-center py-2.5 px-4 rounded-xl text-sm font-semibold tracking-widest uppercase transition-all duration-200",
                     pathname === link.href
-                      ? "text-gold bg-gold/8"
-                      : "text-ink-700 hover:text-gold hover:bg-ink-50"
+                      ? "text-gold bg-gold/10"
+                      : "text-ink-300 hover:text-gold hover:bg-ink-900"
                   )}
                 >
                   {link.label}
                 </Link>
               ))}
-              <Box className="pt-4 space-y-2.5 border-t border-ink-100 mt-3">
+              <Box className="pt-4 space-y-2.5 border-t border-ink-800 mt-4">
                 <Typography
                   component="a"
                   href={`tel:${PHONE}`}
-                  className="flex items-center justify-center py-2.5 text-sm font-semibold text-ink-700 border border-ink-200 rounded-xl hover:border-gold hover:text-gold transition-all"
+                  className="flex items-center justify-center py-2.5 text-sm font-semibold text-ink-300 border border-ink-800 rounded-xl hover:border-gold hover:text-gold transition-all"
                 >
                   {PHONE_DISPLAY}
                 </Typography>
