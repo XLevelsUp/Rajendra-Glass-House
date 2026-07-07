@@ -2,12 +2,16 @@
 import { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { SERVICES } from "@/lib/services-data";
+import { type Service } from "@/lib/services-data";
 import { ServiceFilterTabs } from "./ServiceFilterTabs";
 import { ServiceCard } from "./ServiceCard";
 import { SearchX } from "lucide-react";
 
-function CatalogueContent() {
+interface CatalogueContentProps {
+  services: Service[];
+}
+
+function CatalogueContent({ services }: CatalogueContentProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -37,11 +41,11 @@ function CatalogueContent() {
 
   // Filtered services
   const filtered = useMemo(() => {
-    if (activeCategory === "all") return SERVICES;
-    return SERVICES.filter(
+    if (activeCategory === "all") return services;
+    return services.filter(
       (s) => s.categoryId === activeCategory || s.categoryId === "both"
     );
-  }, [activeCategory]);
+  }, [activeCategory, services]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10">
@@ -93,14 +97,18 @@ function CatalogueContent() {
   );
 }
 
-export function ServiceCatalogueClient() {
+interface ServiceCatalogueClientProps {
+  services: Service[];
+}
+
+export function ServiceCatalogueClient({ services }: ServiceCatalogueClientProps) {
   return (
     <Suspense fallback={
       <div className="max-w-7xl mx-auto px-4 py-32 text-center text-ink-600 font-medium">
         Loading services catalogue...
       </div>
     }>
-      <CatalogueContent />
+      <CatalogueContent services={services} />
     </Suspense>
   );
 }
