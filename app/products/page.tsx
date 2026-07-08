@@ -71,21 +71,21 @@ export default async function ProductsPage() {
         {/* Thin gold line accent — left side */}
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-gold/0 via-gold/60 to-gold/0" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-20 pb-12">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-20 pb-12 lg:pt-16 lg:pb-8">
 
           {/* Kicker */}
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center gap-3 mb-6 lg:mb-4">
             <div className="w-8 h-px bg-gold" />
             <span className="text-[10px] font-black tracking-[0.35em] uppercase text-gold">
               Glass Products in Coimbatore
             </span>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 lg:gap-6">
 
             {/* Heading */}
             <div>
-              <h1 className="font-serif text-[2.5rem] md:text-[3.2rem] lg:text-[4rem] font-bold text-ink-950 leading-[1.05] tracking-tight">
+              <h1 className="font-serif text-[2.5rem] md:text-[3.2rem] lg:text-[3.4rem] font-bold text-ink-950 leading-[1.05] tracking-tight">
                 Our{" "}
                 <span
                   style={{
@@ -99,7 +99,7 @@ export default async function ProductsPage() {
                   Collection
                 </span>
               </h1>
-              <p className="text-ink-500 text-[0.9375rem] font-medium mt-4 max-w-lg leading-relaxed">
+              <p className="text-ink-500 text-[0.9375rem] font-medium mt-4 lg:mt-3 max-w-lg leading-relaxed">
                 From toughened glass and tempered glass to bathroom mirrors, LED mirrors, float glass, glass doors, and custom glass cutting — everything you need, crafted and installed with care.
               </p>
             </div>

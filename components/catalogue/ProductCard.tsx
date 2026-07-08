@@ -135,20 +135,20 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
       </div>
 
       {/* ── Text Content ─────────────────────────────────────────── */}
-      <div className="flex flex-col flex-1 p-6 md:p-7">
+      <div className="flex flex-col flex-1 p-4 md:p-5">
 
         {/* Product name */}
-        <h3 className="font-sans text-[1.0625rem] md:text-[1.125rem] font-bold text-ink-950 leading-snug tracking-tight mb-2.5 group-hover:text-gold transition-colors duration-250">
+        <h3 className="font-sans text-[1.0625rem] md:text-[1.125rem] font-bold text-ink-950 leading-snug tracking-tight mb-1.5 group-hover:text-gold transition-colors duration-250">
           {product.name}
         </h3>
 
         {/* Description */}
-        <p className="text-ink-500 text-[0.8125rem] leading-relaxed mb-5 line-clamp-2 font-medium">
+        <p className="text-ink-500 text-[0.8125rem] leading-relaxed mb-3 line-clamp-2 font-medium">
           {product.description}
         </p>
 
         {/* ── Technical Specifications divider ── */}
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-2.5">
           <div className="h-px flex-1 bg-gold/35" />
           <span className="text-[8.5px] font-black tracking-[0.22em] uppercase text-[#8B6914] whitespace-nowrap">
             Technical Specifications
@@ -157,11 +157,11 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
         </div>
 
         {/* Specs table */}
-        <div className="flex-1 mb-6 space-y-0">
+        <div className="flex-1 mb-4 space-y-0">
           {product.specs.map((spec, i) => (
             <div
               key={spec.label}
-              className={`flex items-baseline justify-between py-2 text-[12px] ${i < product.specs.length - 1 ? "border-b border-ink-100" : ""
+              className={`flex items-baseline justify-between py-1.5 text-[12px] ${i < product.specs.length - 1 ? "border-b border-ink-100" : ""
                 }`}
             >
               <span className="text-ink-600 font-medium">{spec.label}</span>
@@ -174,7 +174,7 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
         <Link
           href={contactUrl}
           id={`enquire-${product.id}`}
-          className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-gold hover:bg-gold-dark text-ink-950 text-[10px] font-black tracking-[0.2em] uppercase rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-gold/30 hover:-translate-y-0.5 group/btn"
+          className="inline-flex items-center justify-center gap-2 w-full py-3 bg-gold hover:bg-gold-dark text-ink-950 text-[10px] font-black tracking-[0.2em] uppercase rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-gold/30 hover:-translate-y-0.5 group/btn"
         >
           Enquire More
           <ArrowRight size={13} className="transition-transform duration-200 group-hover/btn:translate-x-1" />

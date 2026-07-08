@@ -33,8 +33,8 @@ export function Header() {
       className={cn(
         "fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500",
         isHeaderSolid
-          ? "bg-surface-body border-b border-[#E2E3EB] shadow-[0_4px_24px_rgba(0,0,0,0.08)] py-1.5"
-          : "bg-transparent border-b border-white/10 py-3"
+          ? "bg-surface-body border-b border-[#E2E3EB] shadow-[0_4px_24px_rgba(0,0,0,0.08)] py-1.5 lg:py-1"
+          : "bg-transparent border-b border-white/10 py-3 lg:py-2"
       )}
     >
       <Box className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -48,7 +48,7 @@ export function Header() {
               alt="Rajendra glass house Coimbatore"
               width={512}
               height={512}
-              className="h-14 md:h-16 w-[200px] md:w-[240px] object-contain object-left"
+              className="h-14 md:h-16 lg:h-12 w-[200px] md:w-[240px] lg:w-[180px] object-contain object-left"
               priority
               unoptimized
             />
