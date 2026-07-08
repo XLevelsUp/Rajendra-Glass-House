@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { type Service } from "@/lib/services-data";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, ImageOff } from "lucide-react";
 
 interface ServiceCardProps {
   service: Service;
@@ -13,6 +13,7 @@ interface ServiceCardProps {
 
 export function ServiceCard({ service, index = 0 }: ServiceCardProps) {
   const [imgIndex, setImgIndex] = useState(0);
+  const hasImages = service.images && service.images.length > 0;
   const hasMultiple = service.images.length > 1;
 
   const prev = (e: React.MouseEvent) => {
@@ -47,26 +48,37 @@ export function ServiceCard({ service, index = 0 }: ServiceCardProps) {
       className="group flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-ink-950/10 transition-shadow duration-300 border border-ink-100"
     >
       {/* ── Image ──────────────────────────────────────────────── */}
-      <div className={`relative aspect-square overflow-hidden ${service.imageFit === "contain" ? "bg-white p-4" : "bg-ink-100"}`}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={imgIndex}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="absolute inset-0"
-          >
-            <Image
-              src={service.images[imgIndex]}
-              alt={`${service.name} – Rajendra Glass House`}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-              className={`transition-transform duration-700 ease-out group-hover:scale-[1.04] ${service.imageFit === "contain" ? "object-contain p-4" : "object-cover"}`}
-              priority={index < 4}
-            />
-          </motion.div>
-        </AnimatePresence>
+      <div className={`relative aspect-square overflow-hidden ${hasImages && service.imageFit === "contain" ? "bg-white p-4" : "bg-ink-100"}`}>
+        {!hasImages ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-ink-50 to-ink-100/40 p-6 text-center select-none">
+            <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center border border-ink-100 shadow-sm mb-3 group-hover:border-gold/30 group-hover:bg-gold/5 transition-colors duration-300">
+              <ImageOff size={20} className="text-ink-400 stroke-[1.5] group-hover:text-gold transition-colors duration-300" />
+            </div>
+            <p className="text-[11px] font-bold tracking-widest uppercase text-ink-400 leading-normal max-w-[180px]">
+              Image will be added soon
+            </p>
+          </div>
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={imgIndex}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="absolute inset-0"
+            >
+              <Image
+                src={service.images[imgIndex]}
+                alt={`${service.name} – Rajendra Glass House`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                className={`transition-transform duration-700 ease-out group-hover:scale-[1.04] ${service.imageFit === "contain" ? "object-contain p-4" : "object-cover"}`}
+                priority={index < 4}
+              />
+            </motion.div>
+          </AnimatePresence>
+        )}
 
         {/* Category badge */}
         <div className="absolute top-3.5 left-3.5 z-10">
@@ -119,18 +131,18 @@ export function ServiceCard({ service, index = 0 }: ServiceCardProps) {
       </div>
 
       {/* ── Text Content ─────────────────────────────────────────── */}
-      <div className="flex flex-col flex-1 p-6 md:p-7">
+      <div className="flex flex-col flex-1 p-4 md:p-5">
 
-        <h3 className="font-sans text-[1.0625rem] md:text-[1.125rem] font-bold text-ink-950 leading-snug tracking-tight mb-2.5 group-hover:text-gold transition-colors duration-250">
+        <h3 className="font-sans text-[1.0625rem] md:text-[1.125rem] font-bold text-ink-950 leading-snug tracking-tight mb-1.5 group-hover:text-gold transition-colors duration-250">
           {service.name}
         </h3>
 
-        <p className="text-ink-500 text-[0.8125rem] leading-relaxed mb-5 line-clamp-2 font-medium">
+        <p className="text-ink-500 text-[0.8125rem] leading-relaxed mb-3 line-clamp-2 font-medium">
           {service.description}
         </p>
 
         {/* Key Attributes divider */}
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-2.5">
           <div className="h-px flex-1 bg-gold/35" />
           <span className="text-[8.5px] font-black tracking-[0.22em] uppercase text-gold whitespace-nowrap">
             Key Attributes
@@ -139,11 +151,11 @@ export function ServiceCard({ service, index = 0 }: ServiceCardProps) {
         </div>
 
         {/* Specs */}
-        <div className="flex-1 mb-6 space-y-0">
+        <div className="flex-1 mb-4 space-y-0">
           {service.specs.map((spec, i) => (
             <div
               key={spec.label}
-              className={`flex items-baseline justify-between py-2 text-[12px] ${
+              className={`flex items-baseline justify-between py-1.5 text-[12px] ${
                 i < service.specs.length - 1 ? "border-b border-ink-100" : ""
               }`}
             >
@@ -157,7 +169,7 @@ export function ServiceCard({ service, index = 0 }: ServiceCardProps) {
         <Link
           href={contactUrl}
           id={`enquire-${service.id}`}
-          className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-gold hover:bg-gold-dark text-ink-950 text-[10px] font-black tracking-[0.2em] uppercase rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-gold/30 hover:-translate-y-0.5 group/btn"
+          className="inline-flex items-center justify-center gap-2 w-full py-3 bg-gold hover:bg-gold-dark text-ink-950 text-[10px] font-black tracking-[0.2em] uppercase rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-gold/30 hover:-translate-y-0.5 group/btn"
         >
           Enquire Now
           <ArrowRight size={13} className="transition-transform duration-200 group-hover/btn:translate-x-1" />

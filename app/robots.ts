@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: '/private/',
+      // Keep the admin panel and private/internal routes out of search indexes.
+      disallow: ['/admin/', '/private/', '/api/'],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   }

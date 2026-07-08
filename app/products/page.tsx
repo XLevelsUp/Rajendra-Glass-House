@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { CatalogueClient } from "@/components/catalogue/CatalogueClient";
 import { FAQ } from "@/components/sections/FAQ";
 import { createClient } from "@/lib/supabase/server";
-import { toLegacyProduct, type DbProduct } from "@/lib/supabase/types";
+import {
+  toLegacyProduct,
+  buildCategoryTree,
+  type DbProduct,
+  type DbCategory,
+} from "@/lib/supabase/types";
 
 export const revalidate = 60;
 
@@ -30,14 +35,22 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   const supabase = await createClient();
-  const { data: dbProducts } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_published", true)
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: false });
+  const [{ data: dbProducts }, { data: dbCategories }] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true })
+      .order("created_at", { ascending: false }),
+    // RLS only exposes active categories to the public client
+    supabase
+      .from("categories")
+      .select("*")
+      .order("display_order", { ascending: true }),
+  ]);
 
   const products = (dbProducts || []).map((p) => toLegacyProduct(p as DbProduct));
+  const categories = buildCategoryTree((dbCategories || []) as DbCategory[]);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7]">
@@ -58,21 +71,21 @@ export default async function ProductsPage() {
         {/* Thin gold line accent — left side */}
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-gold/0 via-gold/60 to-gold/0" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-20 pb-12">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-20 pb-12 lg:pt-16 lg:pb-8">
 
           {/* Kicker */}
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center gap-3 mb-6 lg:mb-4">
             <div className="w-8 h-px bg-gold" />
             <span className="text-[10px] font-black tracking-[0.35em] uppercase text-gold">
               Glass Products in Coimbatore
             </span>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 lg:gap-6">
 
             {/* Heading */}
             <div>
-              <h1 className="font-serif text-[2.5rem] md:text-[3.2rem] lg:text-[4rem] font-bold text-ink-950 leading-[1.05] tracking-tight">
+              <h1 className="font-serif text-[2.5rem] md:text-[3.2rem] lg:text-[3.4rem] font-bold text-ink-950 leading-[1.05] tracking-tight">
                 Our{" "}
                 <span
                   style={{
@@ -86,7 +99,7 @@ export default async function ProductsPage() {
                   Collection
                 </span>
               </h1>
-              <p className="text-ink-500 text-[0.9375rem] font-medium mt-4 max-w-lg leading-relaxed">
+              <p className="text-ink-500 text-[0.9375rem] font-medium mt-4 lg:mt-3 max-w-lg leading-relaxed">
                 From toughened glass and tempered glass to bathroom mirrors, LED mirrors, float glass, glass doors, and custom glass cutting — everything you need, crafted and installed with care.
               </p>
             </div>
@@ -110,7 +123,7 @@ export default async function ProductsPage() {
       </section>
 
       {/* ── Catalogue ─────────────────────────────────────────────── */}
-      <CatalogueClient products={products} />
+      <CatalogueClient products={products} categories={categories} />
 
       {/* ── FAQ ───────────────────────────────────────────────────── */}
       <FAQ />
