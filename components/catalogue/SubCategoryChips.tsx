@@ -29,7 +29,7 @@ export function SubCategoryChips({ subCategories, active, onChange }: SubCategor
                 "flex-shrink-0 px-4 py-1.5 text-[10px] font-semibold tracking-[0.1em] uppercase transition-all duration-200 cursor-pointer rounded-full border",
                 active === null
                   ? "bg-gold text-ink-950 border-gold shadow-sm shadow-gold/30"
-                  : "bg-transparent text-ink-500 border-ink-200 hover:border-gold/60 hover:text-ink-800"
+                  : "bg-transparent text-ink-600 border-ink-300 hover:border-gold/60 hover:text-ink-800"
               )}
             >
               All
@@ -45,7 +45,7 @@ export function SubCategoryChips({ subCategories, active, onChange }: SubCategor
                     "flex-shrink-0 px-4 py-1.5 text-[10px] font-semibold tracking-[0.1em] uppercase transition-all duration-200 cursor-pointer rounded-full border",
                     isActive
                       ? "bg-gold text-ink-950 border-gold shadow-sm shadow-gold/30"
-                      : "bg-transparent text-ink-500 border-ink-200 hover:border-gold/60 hover:text-ink-800"
+                      : "bg-transparent text-ink-600 border-ink-300 hover:border-gold/60 hover:text-ink-800"
                   )}
                 >
                   {sub.label}

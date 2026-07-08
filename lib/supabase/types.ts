@@ -35,6 +35,46 @@ export type DbService = {
   updated_at: string;
 };
 
+export type DbCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  parent_id: string | null;
+  description: string | null;
+  image: string | null;
+  is_active: boolean;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+// Shape consumed by CategoryTabs / SubCategoryChips / ProductForm
+// (same as Category in lib/products-data.ts).
+export type CategoryTree = {
+  id: string;
+  label: string;
+  isActive: boolean;
+  subCategories: { id: string; label: string; isActive: boolean }[];
+};
+
+export function buildCategoryTree(rows: DbCategory[]): CategoryTree[] {
+  const byOrder = (a: DbCategory, b: DbCategory) =>
+    a.display_order - b.display_order || a.name.localeCompare(b.name);
+
+  return rows
+    .filter((r) => !r.parent_id)
+    .sort(byOrder)
+    .map((top) => ({
+      id: top.slug,
+      label: top.name,
+      isActive: top.is_active,
+      subCategories: rows
+        .filter((r) => r.parent_id === top.id)
+        .sort(byOrder)
+        .map((s) => ({ id: s.slug, label: s.name, isActive: s.is_active })),
+    }));
+}
+
 // ── Transform helpers: Supabase → existing component types ───────────────────
 // ProductCard uses the Product type from lib/products-data.ts (id, categoryId,
 // subCategoryId, name, description, specs, images, imageFit).

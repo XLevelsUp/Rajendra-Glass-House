@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { CatalogueClient } from "@/components/catalogue/CatalogueClient";
 import { FAQ } from "@/components/sections/FAQ";
 import { createClient } from "@/lib/supabase/server";
-import { toLegacyProduct, type DbProduct } from "@/lib/supabase/types";
+import {
+  toLegacyProduct,
+  buildCategoryTree,
+  type DbProduct,
+  type DbCategory,
+} from "@/lib/supabase/types";
 
 export const revalidate = 60;
 
@@ -30,14 +35,22 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   const supabase = await createClient();
-  const { data: dbProducts } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_published", true)
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: false });
+  const [{ data: dbProducts }, { data: dbCategories }] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true })
+      .order("created_at", { ascending: false }),
+    // RLS only exposes active categories to the public client
+    supabase
+      .from("categories")
+      .select("*")
+      .order("display_order", { ascending: true }),
+  ]);
 
   const products = (dbProducts || []).map((p) => toLegacyProduct(p as DbProduct));
+  const categories = buildCategoryTree((dbCategories || []) as DbCategory[]);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7]">
@@ -110,7 +123,7 @@ export default async function ProductsPage() {
       </section>
 
       {/* ── Catalogue ─────────────────────────────────────────────── */}
-      <CatalogueClient products={products} />
+      <CatalogueClient products={products} categories={categories} />
 
       {/* ── FAQ ───────────────────────────────────────────────────── */}
       <FAQ />
