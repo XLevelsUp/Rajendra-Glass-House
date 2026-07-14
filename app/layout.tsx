@@ -51,11 +51,11 @@ export const metadata: Metadata = {
     title: "Rajendra Glass House | Premium Glass & Mirror Shop in Coimbatore",
     description:
       "Coimbatore's trusted glass shop since 1977. Toughened glass, mirrors, shower enclosures, office partitions & more.",
-    images: [{ url: "/Rajendra_Logo.svg", width: 800, height: 800, alt: "Rajendra Glass House Logo" }],
+    images: [{ url: "/Rajendra-logo-icon.png", width: 512, height: 512, alt: "Rajendra Glass House Logo" }],
   },
   icons: {
-    icon: "/Rajendra_Logo.svg",
-    apple: "/Rajendra_Logo.svg",
+    icon: "/Rajendra logo Final.svg",
+    apple: "/Rajendra-logo-icon.png",
   },
   twitter: {
     card: "summary_large_image",
@@ -97,7 +97,7 @@ const schemaOrg = {
   },
   "openingHours": ["Mo-Sa 09:30-19:30"],
   "priceRange": "₹₹",
-  "image": `${BASE_URL}/Rajendra_glass_house_logo.svg`,
+  "image": `${BASE_URL}/Rajendra-logo-icon.png`,
   "sameAs": [
     "https://facebook.com/rajendraglasshouse",
     "https://instagram.com/rajendraglasshouse",
