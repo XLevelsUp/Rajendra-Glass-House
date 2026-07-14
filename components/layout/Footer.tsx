@@ -18,11 +18,11 @@ export function Footer() {
             <Link href="/" className="inline-block" title="glass house Coimbatore">
               <Typography component="span" className="sr-only">Rajendra glass house Coimbatore</Typography>
               <Image
-                src="/Rajendra logo dark slate grey.svg"
+                src="/Rajendra logo Final.svg"
                 alt="Rajendra glass house Coimbatore"
-                width={160}
-                height={72}
-                className="h-16 md:h-20 w-[240px] md:w-[280px] object-contain object-left"
+                width={512}
+                height={512}
+                className="h-16 md:h-20 w-16 md:w-20 object-contain object-left"
                 unoptimized />
             </Link>
             <Typography component="p" className="text-ink-300 text-sm leading-relaxed max-w-xs font-medium">

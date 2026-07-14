@@ -44,11 +44,11 @@ export function Header() {
           <Link href="/" className="flex-shrink-0" title="glass house Coimbatore">
             <Typography component="span" className="sr-only">Rajendra glass house Coimbatore</Typography>
             <Image
-              src="/Rajendra logo off-white.svg"
+              src="/Rajendra logo Final.svg"
               alt="Rajendra glass house Coimbatore"
               width={512}
               height={512}
-              className="h-14 md:h-16 lg:h-12 w-[200px] md:w-[240px] lg:w-[180px] object-contain object-left"
+              className="h-14 md:h-16 lg:h-12 w-14 md:w-16 lg:w-12 object-contain object-left"
               priority
               unoptimized
             />
