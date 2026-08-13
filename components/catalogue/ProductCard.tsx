@@ -4,15 +4,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { type Product, CATEGORIES } from "@/lib/products-data";
-import { ChevronLeft, ChevronRight, ArrowRight, ImageOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, ImageOff, Link2, Check } from "lucide-react";
+
+function WhatsAppIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12.004 2.003c-5.514 0-9.997 4.483-9.997 9.997 0 1.762.464 3.484 1.345 4.997L2 22l5.117-1.335a9.96 9.96 0 004.887 1.246h.004c5.514 0 9.997-4.483 9.997-9.997 0-2.67-1.04-5.182-2.929-7.071A9.935 9.935 0 0012.004 2.003zm0 18.164h-.003a8.16 8.16 0 01-4.158-1.14l-.298-.177-3.037.792.811-2.96-.194-.304a8.156 8.156 0 01-1.253-4.35c0-4.517 3.676-8.192 8.196-8.192 2.189 0 4.246.853 5.793 2.401a8.135 8.135 0 012.399 5.795c0 4.517-3.676 8.135-8.256 8.135z"/>
+    </svg>
+  );
+}
 
 interface ProductCardProps {
   product: Product;
   index?: number;
+  highlighted?: boolean;
 }
 
-export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function ProductCard({ product, index = 0 }, ref) {
+export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function ProductCard({ product, index = 0, highlighted = false }, ref) {
   const [imgIndex, setImgIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
   const hasImages = product.images && product.images.length > 0;
   const images = hasImages ? product.images : [];
   const hasMultiple = images.length > 1;
@@ -32,6 +43,36 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
 
   const contactUrl = `/contact?product=${encodeURIComponent(product.name)}`;
 
+  const shareUrl = `/products?category=${encodeURIComponent(product.categoryId)}&subcategory=${encodeURIComponent(product.subCategoryId)}#${product.id}`;
+
+  const getAbsoluteShareUrl = () =>
+    typeof window !== "undefined" ? `${window.location.origin}${shareUrl}` : shareUrl;
+
+  const handleWhatsAppShare = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const text = `Check out ${product.name} from Rajendra Glass House: ${getAbsoluteShareUrl()}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const handleCopyLink = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = getAbsoluteShareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = url;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <motion.div
       ref={ref}
@@ -45,7 +86,9 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
         ease: [0.25, 0.46, 0.45, 0.94],
         delay: index * 0.05,
       }}
-      className="group flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-ink-950/10 transition-shadow duration-300 border border-ink-100"
+      className={`group flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-ink-950/10 transition-all duration-300 border ${
+        highlighted ? "border-gold ring-4 ring-gold/40" : "border-ink-100"
+      }`}
     >
       {/* ── Image — square for maximum visual impact ─────────── */}
       <div className={`relative aspect-square overflow-hidden ${hasImages && imageFit === "contain" ? "bg-white p-4" : "bg-ink-100"}`}>
@@ -137,10 +180,45 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
       {/* ── Text Content ─────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 p-4 md:p-5">
 
-        {/* Product name */}
-        <h3 className="font-sans text-[1.0625rem] md:text-[1.125rem] font-bold text-ink-950 leading-snug tracking-tight mb-1.5 group-hover:text-gold transition-colors duration-250">
-          {product.name}
-        </h3>
+        {/* Product name + share actions */}
+        <div className="flex items-start justify-between gap-2 mb-1.5">
+          <h3 className="font-sans text-[1.0625rem] md:text-[1.125rem] font-bold text-ink-950 leading-snug tracking-tight group-hover:text-gold transition-colors duration-250">
+            {product.name}
+          </h3>
+          <div className="flex items-center gap-1.5 flex-shrink-0 pt-0.5">
+            <button
+              onClick={handleWhatsAppShare}
+              aria-label={`Share ${product.name} on WhatsApp`}
+              title="Share on WhatsApp"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-ink-500 hover:text-white hover:bg-[#25D366] transition-colors duration-200 cursor-pointer"
+            >
+              <WhatsAppIcon size={14} />
+            </button>
+            <div className="relative">
+              <button
+                onClick={handleCopyLink}
+                aria-label={`Copy link to ${product.name}`}
+                title="Copy link"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-ink-500 hover:text-white hover:bg-gold transition-colors duration-200 cursor-pointer"
+              >
+                {copied ? <Check size={14} /> : <Link2 size={14} />}
+              </button>
+              <AnimatePresence>
+                {copied && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 4, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full right-0 mt-1.5 z-20 whitespace-nowrap bg-ink-950 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shadow-lg"
+                  >
+                    Link copied to clipboard
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
 
         {/* Description */}
         <p className="text-ink-500 text-[0.8125rem] leading-relaxed mb-3 line-clamp-2 font-medium">

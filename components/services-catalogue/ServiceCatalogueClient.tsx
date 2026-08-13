@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { type Service } from "@/lib/services-data";
@@ -16,6 +16,7 @@ function CatalogueContent({ services }: CatalogueContentProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const filterBarHidden = useHideOnScroll();
+  const filterBarRef = useRef<HTMLDivElement>(null);
 
   // Initialize category from URL query parameter if present
   const [activeCategory, setActiveCategory] = useState<string>("all");
@@ -49,10 +50,39 @@ function CatalogueContent({ services }: CatalogueContentProps) {
     );
   }, [activeCategory, services]);
 
+  // Scroll to and briefly highlight a shared service once the grid has settled.
+  // The hash is captured once on mount — the browser's own auto-jump-to-hash
+  // fires before filtering/animations finish, so we do the scroll ourselves.
+  const [sharedServiceId] = useState<string | null>(() =>
+    typeof window !== "undefined" ? window.location.hash.slice(1) || null : null
+  );
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!sharedServiceId) return;
+    const isTarget = filtered.some((s) => s.id === sharedServiceId);
+    if (!isTarget) return;
+
+    const timer = setTimeout(() => {
+      const el = document.getElementById(sharedServiceId);
+      if (!el) return;
+
+      const barRect = filterBarRef.current?.getBoundingClientRect();
+      const barBottom = barRect ? barRect.bottom : window.innerWidth >= 1024 ? 56 : 68;
+      const top = el.getBoundingClientRect().top + window.scrollY - barBottom - 24;
+      window.scrollTo({ top, behavior: "smooth" });
+
+      setHighlightId(sharedServiceId);
+      setTimeout(() => setHighlightId(null), 2000);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [sharedServiceId, filtered]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6">
       {/* ── Filter Bar — sticky; auto-hides on scroll-down ────── */}
       <div
+        ref={filterBarRef}
         className={`sticky top-[68px] lg:top-[56px] z-30 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 bg-[#F4F5F7]/95 backdrop-blur-md border-b border-ink-200 transition-transform duration-300 ease-out ${
           filterBarHidden ? "-translate-y-[calc(100%_+_68px)] lg:-translate-y-[calc(100%_+_56px)]" : "translate-y-0"
         }`}
@@ -94,7 +124,12 @@ function CatalogueContent({ services }: CatalogueContentProps) {
         >
           <AnimatePresence mode="popLayout">
             {filtered.map((service, i) => (
-              <ServiceCard key={service.id} service={service} index={i} />
+              <ServiceCard
+                key={service.id}
+                service={service}
+                index={i}
+                highlighted={highlightId === service.id}
+              />
             ))}
           </AnimatePresence>
         </motion.div>
