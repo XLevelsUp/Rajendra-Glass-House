@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { type Category, type Product } from "@/lib/products-data";
@@ -18,6 +18,7 @@ function CatalogueContent({ products, categories }: CatalogueClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const filterBarHidden = useHideOnScroll();
+  const filterBarRef = useRef<HTMLDivElement>(null);
 
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [activeSubCategory, setActiveSubCategory] = useState<string | null>(null);
@@ -86,11 +87,40 @@ function CatalogueContent({ products, categories }: CatalogueClientProps) {
     return byCat.filter((p) => p.subCategoryId === activeSubCategory);
   }, [activeCategory, activeSubCategory, products]);
 
+  // Scroll to and briefly highlight a shared product once the grid has settled.
+  // The hash is captured once on mount — the browser's own auto-jump-to-hash
+  // fires before filtering/animations finish, so we do the scroll ourselves.
+  const [sharedProductId] = useState<string | null>(() =>
+    typeof window !== "undefined" ? window.location.hash.slice(1) || null : null
+  );
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!sharedProductId) return;
+    const isTarget = filtered.some((p) => p.id === sharedProductId);
+    if (!isTarget) return;
+
+    const timer = setTimeout(() => {
+      const el = document.getElementById(sharedProductId);
+      if (!el) return;
+
+      const barRect = filterBarRef.current?.getBoundingClientRect();
+      const barBottom = barRect ? barRect.bottom : window.innerWidth >= 1024 ? 56 : 68;
+      const top = el.getBoundingClientRect().top + window.scrollY - barBottom - 24;
+      window.scrollTo({ top, behavior: "smooth" });
+
+      setHighlightId(sharedProductId);
+      setTimeout(() => setHighlightId(null), 2000);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [sharedProductId, filtered]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6">
 
       {/* ── Filter Bar — sticky, underline tabs; auto-hides on scroll-down ── */}
       <div
+        ref={filterBarRef}
         className={`sticky top-[68px] lg:top-[56px] z-30 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 bg-[#F4F5F7]/95 backdrop-blur-md border-b border-ink-200 transition-transform duration-300 ease-out ${
           filterBarHidden ? "-translate-y-[calc(100%_+_68px)] lg:-translate-y-[calc(100%_+_56px)]" : "translate-y-0"
         }`}
@@ -142,7 +172,12 @@ function CatalogueContent({ products, categories }: CatalogueClientProps) {
         >
           <AnimatePresence mode="popLayout">
             {filtered.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={i}
+                highlighted={highlightId === product.id}
+              />
             ))}
           </AnimatePresence>
         </motion.div>
