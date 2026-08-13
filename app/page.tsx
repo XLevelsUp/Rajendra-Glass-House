@@ -10,6 +10,13 @@ import { FAQ } from "@/components/sections/FAQ";
 import { CTASection } from "@/components/sections/CTASection";
 import type { Metadata } from "next";
 
+/**
+ * Re-render the page at most once an hour so newly posted reels appear without
+ * a redeploy. Without this the route is fully static and the reels fetched at
+ * build time would be frozen into the HTML forever.
+ */
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Rajendra Glass House | Saint Gobain Glass in Coimbatore – Toughened Glass, Mirrors & Glass Partitions in RS Puram",
   description:
@@ -37,7 +44,7 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <>
       <Hero />

@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton"
+import { GlobalInstagramReels } from "@/components/sections/GlobalInstagramReels"
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter"
 
 const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-heading" });
@@ -124,6 +125,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className={`${montserrat.variable} ${inter.variable}`}>
       <head>
+        {/* Warm DNS/TLS for Instagram's media hosts, which the reels section
+            pulls thumbnails and video from. Video is served from a per-visitor
+            FNA edge node (instagram.f<region>.fna.fbcdn.net) whose hostname
+            can't be known ahead of time, so only the shared hosts are hinted —
+            the fbcdn.net prefetch still saves a DNS lookup on that path. */}
+        <link rel="preconnect" href="https://scontent.cdninstagram.com" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://scontent.cdninstagram.com" />
+        <link rel="dns-prefetch" href="https://fbcdn.net" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrg) }}
@@ -142,6 +151,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <div className="relative z-10 flex flex-col min-h-screen">
                 <Header />
                 <main className="flex-1">{children}</main>
+                <GlobalInstagramReels />
                 <Footer />
               </div>
               <WhatsAppButton />
