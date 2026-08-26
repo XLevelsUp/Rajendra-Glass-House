@@ -19,7 +19,7 @@ export function Footer() {
               <Typography component="span" className="sr-only">Rajendra glass house Coimbatore</Typography>
               <Image
                 src="/Rajendra logo Final.svg"
-                alt="Rajendra glass house Coimbatore"
+                alt=""
                 width={512}
                 height={512}
                 className="h-16 md:h-20 w-16 md:w-20 object-contain object-left"

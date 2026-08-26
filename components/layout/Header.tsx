@@ -45,7 +45,7 @@ export function Header() {
             <Typography component="span" className="sr-only">Rajendra glass house Coimbatore</Typography>
             <Image
               src="/Rajendra logo Final.svg"
-              alt="Rajendra glass house Coimbatore"
+              alt=""
               width={512}
               height={512}
               className="h-14 md:h-16 lg:h-12 w-14 md:w-16 lg:w-12 object-contain object-left"

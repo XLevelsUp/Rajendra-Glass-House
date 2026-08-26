@@ -125,12 +125,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className={`${montserrat.variable} ${inter.variable}`}>
       <head>
-        {/* Warm DNS/TLS for Instagram's media hosts, which the reels section
-            pulls thumbnails and video from. Video is served from a per-visitor
-            FNA edge node (instagram.f<region>.fna.fbcdn.net) whose hostname
-            can't be known ahead of time, so only the shared hosts are hinted —
-            the fbcdn.net prefetch still saves a DNS lookup on that path. */}
-        <link rel="preconnect" href="https://scontent.cdninstagram.com" crossOrigin="" />
+        {/* Warm DNS for Instagram's media hosts, which the reels section lazily
+            pulls thumbnails and video from once scrolled into view. Video is
+            served from a per-visitor FNA edge node (instagram.f<region>.fna.fbcdn.net)
+            whose hostname can't be known ahead of time, so only the shared
+            hosts are hinted. No preconnect here — the reels media isn't
+            fetched until the user scrolls to it, so opening a TLS connection
+            at initial load would be wasted and was flagged unused. */}
         <link rel="dns-prefetch" href="https://scontent.cdninstagram.com" />
         <link rel="dns-prefetch" href="https://fbcdn.net" />
         <script

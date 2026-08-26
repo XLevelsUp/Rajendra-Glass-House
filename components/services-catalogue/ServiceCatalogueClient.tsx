@@ -51,12 +51,16 @@ function CatalogueContent({ services }: CatalogueContentProps) {
   }, [activeCategory, services]);
 
   // Scroll to and briefly highlight a shared service once the grid has settled.
-  // The hash is captured once on mount — the browser's own auto-jump-to-hash
-  // fires before filtering/animations finish, so we do the scroll ourselves.
-  const [sharedServiceId] = useState<string | null>(() =>
-    typeof window !== "undefined" ? window.location.hash.slice(1) || null : null
-  );
+  // The hash is read inside an effect (not a useState initializer) so the
+  // first client render matches the server-rendered HTML — reading it eagerly
+  // would mismatch during hydration since the server always sees no hash.
+  const [sharedServiceId, setSharedServiceId] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash) setSharedServiceId(hash);
+  }, []);
 
   useEffect(() => {
     if (!sharedServiceId) return;

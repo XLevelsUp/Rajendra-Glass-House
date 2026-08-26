@@ -70,11 +70,17 @@ interface FeaturedPlayerProps {
 }
 
 function FeaturedPlayer({ reel, isAudible, onToggleAudio }: FeaturedPlayerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [imgFailed, setImgFailed] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  /* Gate video loading behind visibility — the reel video is 2-3MB and was
+     previously fetched (and autoplayed) on mount for every page load via
+     GlobalInstagramReels, which stalled LCP by ~2s. Only start loading once
+     the card actually scrolls into view. */
+  const [inView, setInView] = useState(false);
   /* Real media ratio, learned once the poster or video reports its size.
      "9 / 16" is only the placeholder used before that happens. */
   const [aspect, setAspect] = useState("9 / 16");
@@ -85,15 +91,28 @@ function FeaturedPlayer({ reel, isAudible, onToggleAudio }: FeaturedPlayerProps)
     setAspect("9 / 16");
   }, [reel.id]);
 
-  /* Auto-play muted on mount */
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || inView) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setInView(true);
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [inView]);
+
+  /* Auto-play muted once the card is in view */
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || !reel.hasVideo) return;
+    if (!v || !reel.hasVideo || !inView) return;
     v.muted = true;
     v.play()
       .then(() => setIsPlaying(true))
       .catch(() => {});
-  }, [reel.hasVideo, reel.id]);
+  }, [reel.hasVideo, reel.id, inView]);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -101,6 +120,10 @@ function FeaturedPlayer({ reel, isAudible, onToggleAudio }: FeaturedPlayerProps)
   }, [isAudible]);
 
   const togglePlay = () => {
+    if (!inView) {
+      setInView(true);
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
@@ -125,6 +148,7 @@ function FeaturedPlayer({ reel, isAudible, onToggleAudio }: FeaturedPlayerProps)
           frame adopts each post's real ratio instead of forcing 9:16 and
           cropping. Falls back to 9:16 until the media reports its size. */}
       <div
+        ref={containerRef}
         style={{ aspectRatio: aspect, maxHeight: "clamp(380px, 58vh, 560px)" }}
         className={[
           "group relative mx-auto w-full overflow-hidden rounded-2xl",
@@ -133,8 +157,9 @@ function FeaturedPlayer({ reel, isAudible, onToggleAudio }: FeaturedPlayerProps)
           "transition-shadow duration-500 hover:shadow-[0_36px_80px_-20px_rgba(28,30,45,0.26)]",
         ].join(" ")}
       >
-        {/* Video */}
-        {reel.hasVideo && !videoError && (
+        {/* Video — src is only set once the card is in view, so the browser
+            doesn't fetch multi-MB video on pages where it's never seen. */}
+        {reel.hasVideo && !videoError && inView && (
           <video
             ref={videoRef}
             src={`/api/instagram/video/${reel.id}`}
@@ -142,7 +167,7 @@ function FeaturedPlayer({ reel, isAudible, onToggleAudio }: FeaturedPlayerProps)
               "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
               videoReady ? "opacity-100" : "opacity-0",
             ].join(" ")}
-            preload="auto"
+            preload="metadata"
             muted
             loop
             playsInline
@@ -405,16 +430,12 @@ export function InstagramReels({ reels }: InstagramReelsProps) {
   // Show at most 4 reels — fills the 2-col desktop grid as a perfect 2×2.
   const displayReels = reels.slice(0, 4);
   const featuredReel = displayReels[featuredIndex];
-  const newestId = displayReels[0]?.id;
 
   return (
     <section
       className="relative overflow-hidden bg-ink-50 py-14 sm:py-16 md:py-20 lg:py-24"
       aria-labelledby="instagram-reels-heading"
     >
-      {/* Preload newest video */}
-      {newestId && <link rel="preload" as="video" href={`/api/instagram/video/${newestId}`} />}
-
       {/* Subtle decorative background shapes */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {/* Top-left warm circle */}
@@ -542,19 +563,24 @@ export function InstagramReels({ reels }: InstagramReelsProps) {
                 <ChevronLeft size={14} />
               </button>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 {displayReels.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => setFeaturedIndex(i)}
                     aria-label={`Go to reel ${i + 1}`}
-                    className={[
-                      "rounded-full transition-all duration-300",
-                      i === featuredIndex
-                        ? "h-2 w-6 bg-gold"
-                        : "h-1.5 w-1.5 bg-ink-300 hover:bg-ink-400",
-                    ].join(" ")}
-                  />
+                    className="group flex h-6 w-6 items-center justify-center"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={[
+                        "rounded-full transition-all duration-300",
+                        i === featuredIndex
+                          ? "h-2 w-6 bg-gold"
+                          : "h-1.5 w-1.5 bg-ink-300 group-hover:bg-ink-400",
+                      ].join(" ")}
+                    />
+                  </button>
                 ))}
               </div>
 
